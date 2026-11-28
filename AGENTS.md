@@ -10,12 +10,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project
 
-Research Gap Finder Open Source Edition: Next.js 16 (App Router, Cache Components) + PostgreSQL.
+Research Gap Finder Open Source Edition: Next.js 16 + PostgreSQL. It shares its workspace UI, research
+engine and server modules with the hosted edition (researchgapfinder.com); hosted-only features are
+removed or shown with a "Hosted edition" badge (`components/Hosted.tsx`, `lib/edition.ts`).
 
-- Pages are thin: server pages await `params` inside `<Suspense>` and render client components from `components/`, which call the API.
-- API: `app/api/**/route.ts`, every handler wrapped in `route()` from `lib/http.ts` (it rethrows Next.js control flow).
-- All SQL lives in `lib/store.ts`; schema changes are new files in `db/migrations/`.
-- `lib/research/` is the framework-free engine shared with the hosted edition. Keep it free of Next.js and database imports.
-- Evidence rules: model output is kept only when its quote is verbatim in the source; failed or unjudged checks stay `provisional`; every AI step has a rule-based fallback.
+- Workspace (`/app/*`): a client-side app mounted by `app/app/[[...path]]/page.tsx`. Routes come from
+  `workspace/pages.ts` (add a page there) and `workspace/routes.ts`. React navigation: `@/lib/nav` and
+  `@/lib/nav/link`, not `next/navigation` or `next/link`.
+- API: `app/api/**/route.ts`, every handler wrapped in `route()` from `lib/server/api` (it rethrows Next.js
+  control flow). The server enforces the edition: discover/validate modes and quick depth only.
+- Data: `lib/server/db.ts` is a document store over PostgreSQL (one JSONB table) with an in-memory backend
+  for tests; both pass `tests/fixtures/db-suite.ts`. Schema changes are new files in `db/migrations/`.
+- Single user: `lib/server/auth.ts` (optional APP_PASSWORD). Plans: one self-hosted plan in `lib/plans.ts`.
+- Evidence rules: model output is kept only when its quote is verbatim in the source; failed or unjudged
+  checks stay `provisional`; every AI step has a rule-only fallback.
 
 Verify with `pnpm typecheck`, `pnpm test`, `pnpm lint` and `pnpm build`.

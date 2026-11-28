@@ -1,7 +1,7 @@
 /**
  * Grounding helpers shared by every AI step: the evidence rules, data delimiting and tolerant JSON parsing.
  */
-import type { Complete } from '@/lib/llm';
+import type { Complete } from '@/lib/server/llm';
 
 export type GeneratorComplete = Complete;
 

@@ -14,19 +14,21 @@ Self-hosted. Free. Built on the same research engine as [researchgapfinder.com](
 
 You type a research topic. The app searches scholarly databases, screens the abstracts, pulls the key facts from each paper into an evidence matrix, and lists the research gaps those papers point to. Every gap links to the papers and the exact passages it rests on. Then you can check any gap against fresh searches to see whether someone has already filled it.
 
-It is for students choosing a thesis topic, researchers writing a literature review, and supervisors checking a proposal. It runs on your own computer or server, with your own PostgreSQL database.
+It is for students choosing a thesis topic, researchers writing a literature review, and supervisors checking a proposal. It runs on your own computer or server, with your own PostgreSQL database, and uses the same research workspace as the hosted version.
 
 ## What you can do with it
 
 - **Find research gaps on any topic.** Search OpenAlex, Semantic Scholar, Crossref, PubMed, Europe PMC, arXiv and OpenReview in one go. Duplicates are merged by DOI, PubMed ID, arXiv ID or title.
 - **Validate your own research gap.** Write the gap you have in mind. The app searches for work that might already cover it and shows what it found.
-- **Screen papers.** Abstracts are screened for relevance automatically. You can override any decision.
-- **Build an evidence matrix.** For each included paper: aim, design, population, setting, sample, outcomes, findings, limitations and future research. A value is kept only if its source passage appears word for word in the paper. You can correct any cell, and your corrections are never overwritten.
-- **Get gaps that cite their evidence.** These come from author-stated limitations and future-research sentences, plus patterns across the papers, such as one country dominating, self-report measures only, no long-term follow-up, no replication or no real-world testing.
-- **Check a gap against the literature.** New searches run for each gap, and the results are judged for whether they address it. A gap is never called open just because the checks failed.
+- **Edit the search plan.** Review the drafted queries, inclusion and exclusion criteria, sources and years before you run, and run again any time.
+- **Screen papers.** Abstracts are screened for relevance, each decision with its reason. You can override any decision.
+- **Build an evidence matrix.** For each included paper: aim, design, population, setting, sample, outcomes, findings, limitations, future research and more. A value is kept only if its source passage appears word for word in the paper. Correct any cell; your corrections are kept, with history.
+- **Get gaps that cite their evidence.** These come from author-stated limitations and future-research sentences, plus patterns across the papers, such as one country dominating, self-report measures only, no long-term follow-up, no replication or no real-world testing. Each gap has an evidence grade and a status.
+- **Challenge a gap.** New searches run for each gap, and the results are judged for whether they already answer it. A gap is never called open just because the checks failed.
+- **Manage your gaps.** Refine, save, reject, close, restore, merge and split gaps. Every change is kept in the gap's version history.
 - **Add your own papers.** Add them by DOI, by BibTeX or RIS import, or as private PDFs (text is extracted on your server).
-- **Export.** Gap report (Markdown), evidence matrix (CSV), bibliography (BibTeX, RIS).
-- **AI is optional.** Use OpenRouter, or any OpenAI-compatible endpoint, including a local model on Ollama. With no model configured, every step runs in a rule-based mode and says so.
+- **Export.** Gap reports (Markdown), gaps and evidence matrix (CSV), bibliography (BibTeX, RIS) and all your data (JSON).
+- **AI is optional.** Use OpenRouter, or any OpenAI-compatible endpoint, including a local model on Ollama. With no model configured, every step runs in a rule-only mode and says so.
 
 ## How it finds research gaps
 
@@ -62,7 +64,7 @@ Open http://localhost:3000. The database schema is created on first start.
 
 ### Without Docker
 
-You need Node.js 22+, pnpm and PostgreSQL 14+.
+You need Node.js 22+, pnpm and PostgreSQL 14+ with a UTF8 database.
 
 ```bash
 pnpm install
@@ -79,14 +81,15 @@ All settings are environment variables; see [.env.example](.env.example).
 
 | Variable | Required | What it does |
 |---|---|---|
-| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_URL` | yes | PostgreSQL 14+ connection string (UTF8 database) |
 | `LLM_API_KEY` | no | OpenRouter key (or the key for `LLM_BASE_URL`). Turns on AI planning, screening, extraction, gap description and gap checks |
 | `LLM_BASE_URL` | no | Any OpenAI-compatible endpoint, e.g. `http://localhost:11434/v1` for Ollama |
 | `LLM_MODEL`, `LLM_FAST_MODEL` | no | Model ids for judgement steps and for bulk steps |
 | `CONTACT_EMAIL` | no | Polite-pool contact for Crossref, OpenAlex and NCBI (faster, more reliable) |
 | `OPENALEX_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`, `NCBI_API_KEY` | no | Higher rate limits for those sources |
 | `APP_PASSWORD`, `SESSION_SECRET` | no | Protect an instance that other people can reach |
-| `RUN_MAX_PAPERS`, `RUN_MAX_EXTRACT`, `RUN_MAX_GAPS`, … | no | Make each run bigger or smaller |
+| `APP_USER_NAME` | no | The name shown in the workspace |
+| `RUN_MAX_QUERIES`, `RUN_MAX_SCREENED`, `RUN_MAX_ANALYZED`, `RUN_MAX_GAPS` | no | Make each run bigger or smaller |
 
 ## Open Source Edition vs hosted
 
@@ -95,39 +98,48 @@ This edition covers the core workflow from topic to defensible gap. The hosted v
 | | Open Source | [Hosted](https://researchgapfinder.com/pricing) |
 |---|:---:|:---:|
 | Discover gaps, validate your own gap | ✓ | ✓ |
+| Quick runs: abstracts plus the PDFs you upload | ✓ | ✓ |
 | Search 7 scholarly sources, de-duplicated | ✓ | ✓ |
-| Abstract screening with reasons | ✓ | ✓ |
-| Evidence matrix with verbatim quotes (fixed columns) | ✓ | ✓ |
-| Gap detection, gap checks, saved gaps | ✓ | ✓ |
+| Editable research scope and search plan | ✓ | ✓ |
+| Abstract screening with reasons and overrides | ✓ | ✓ |
+| Evidence matrix with verbatim quotes (built-in columns) | ✓ | ✓ |
+| Gap detection, evidence grades, challenge searches | ✓ | ✓ |
+| Refine, save, merge and split gaps, with version history | ✓ | ✓ |
 | DOI, BibTeX/RIS and PDF import | ✓ | ✓ |
-| Markdown, CSV, BibTeX, RIS export | ✓ | ✓ |
+| Markdown, CSV, BibTeX, RIS and JSON export | ✓ | ✓ |
 | Bring your own model, including local models | ✓ | managed for you |
-| Full-text runs with page and section anchors | | ✓ |
-| Novelty, contradiction, methodology, bridge and emerging-topic modes | | ✓ |
-| Custom matrix columns, discipline schemas, templates | | ✓ |
-| Opposing-evidence searches, sensitivity runs, evidence grades | | ✓ |
-| Literature landscape: coverage heatmaps, trends, citation network | | ✓ |
+| Deep and comprehensive runs: open-access full text, citation expansion | | ✓ |
+| Novelty, contradiction, methodology, bridge, emerging, feasible-topic, paper and collection modes | | ✓ |
+| Custom matrix columns and extraction templates | | ✓ |
+| Narrowing, sensitivity searches, gap comparison | | ✓ |
+| Development: research questions, designs and feasibility | | ✓ |
+| Research landscape: coverage heatmaps, trends, citation network, topic map | | ✓ |
 | Project assistant with cited answers | | ✓ |
 | Monitoring for new evidence, corrections and retractions | | ✓ |
 | Eight report types, PDF/DOCX/XLSX | | ✓ |
-| Zotero and Mendeley sync | | ✓ |
-| No install, no database, no API keys | | ✓ |
+| Library across projects, Zotero and Mendeley sync | | ✓ |
+| Accounts, no install, no database, no API keys | | ✓ |
+
+Hosted-only features stay visible in the workspace with a **Hosted edition** label, so you can see what each one does.
 
 Free tools that need no account: [novelty checker](https://researchgapfinder.com/tools/novelty-checker), [gap statement checker](https://researchgapfinder.com/tools/gap-statement-checker), [research question generator](https://researchgapfinder.com/tools/research-question-generator).
 
 ## Project structure
 
 ```
-app/                 Next.js App Router: pages and API route handlers (app/api/**/route.ts)
-components/          Client components (workspace tabs, forms)
+app/                 Next.js App Router: the /app/* workspace mount, /login and the API (app/api/**/route.ts)
+workspace/           The research workspace, a client-side app with its own router (routes.ts, pages.ts)
+components/          Workspace UI: shells, forms, evidence and job views, UI primitives
 lib/research/        The research engine: sources, screening, extraction, gap analysis (framework-free)
-lib/engine/          The discovery run and gap checks, wired to the database
-lib/store.ts         All SQL (PostgreSQL via pg)
+lib/server/          Projects, papers, matrix, gaps, jobs and the discovery pipeline
+lib/server/db.ts     Data layer: PostgreSQL as a document store (one JSONB table), or in memory for tests
 db/migrations/       Schema, applied in order by scripts/migrate.mjs
-tests/               Vitest, against real Postgres in WASM (PGlite); network sources faked
+tests/               Vitest; the data-layer suite also runs on real Postgres in WASM (PGlite)
 ```
 
-Stack: Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, PostgreSQL, Zod, Vitest.
+Stack: Next.js 16, React 19, Tailwind CSS 4, PostgreSQL (JSONB), Zod, Vitest.
+
+Jobs run in slices: a discovery or challenge job advances stage by stage while the browser follows it, and a timer in the server keeps unattended jobs moving. Run one long-lived server process.
 
 ```bash
 pnpm test        # unit and end-to-end tests (no network, no database server needed)

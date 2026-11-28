@@ -32,11 +32,6 @@ export const CONDITIONS_ALL = Object.keys(CONDITION_LABELS) as EvidenceCondition
 /** Origin is recorded separately from type. */
 export const ORIGIN_LABELS = { author_stated: 'Author-stated', ai_inferred: 'AI-inferred from evidence', user: 'Your gap', merged: 'Merged' } as const;
 export type GapOrigin = keyof typeof ORIGIN_LABELS;
-/** An inferred gap described by rules alone (no model) must not be labelled as AI output. */
-export const originLabel = (origin: string, describedBy: string) =>
-  origin === 'ai_inferred' && describedBy === 'rules'
-    ? 'Rule-detected from evidence'
-    : (ORIGIN_LABELS[origin as GapOrigin] ?? origin);
 
 /** Lifecycle. There is deliberately no "confirmed globally novel" status. */
 export const STATUS_LABELS = {

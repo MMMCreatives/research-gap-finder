@@ -20,6 +20,13 @@ const dir = path.join(import.meta.dirname, '..', 'db', 'migrations');
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
+  // Paper titles and abstracts come in every script; a WIN1252 or LATIN1 database cannot store them.
+  const { rows: [enc] } = await client.query('SHOW server_encoding');
+  if (enc.server_encoding !== 'UTF8') {
+    console.error(`The database uses ${enc.server_encoding} encoding. Create it with UTF8, e.g. CREATE DATABASE rgf ENCODING 'UTF8' TEMPLATE template0;`);
+    process.exitCode = 1;
+    throw new Error('Database encoding must be UTF8.');
+  }
   await client.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
   const done = new Set((await client.query('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();

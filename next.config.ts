@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Loaded from node_modules at runtime rather than bundled (pdf.js worker files, the pg driver).
   serverExternalPackages: ['pdf-parse', 'pg'],
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/', destination: '/app/home', permanent: false }];
+  },
   turbopack: {
     rules: {
       '*.css': {
