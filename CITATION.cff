@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Research Gap Finder: Open Source Edition"
+abstract: "Self-hosted software that searches scholarly databases, screens abstracts, extracts a source-linked evidence matrix and detects research gaps with verbatim supporting quotes."
+type: software
+authors:
+  - name: "Research Gap Finder"
+    website: "https://researchgapfinder.com"
+repository-code: "https://github.com/MMMCreatives/research-gap-finder"
+url: "https://researchgapfinder.com"
+license: MIT
+version: 0.1.0
+date-released: "2026-11-28"
+keywords:
+  - research gap
+  - literature review
+  - systematic review
+  - evidence synthesis
+  - open science
